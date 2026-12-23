@@ -15,7 +15,7 @@ The Bug Bounty Community of Interest (BBCOI) website serves as a platform for bu
 ## Architecture
 
 * Static site built with [Hugo](https://gohugo.io/) and served by Cloudflare Workers
-* Cloudflare Workers Builds publishes pull request previews and verifies staging before production deployment
+* Cloudflare Workers Builds publishes pull request previews and verifies the isolated staging preview before production deployment
 * Domain: bugbountycoi.org
 
 ## Development Setup

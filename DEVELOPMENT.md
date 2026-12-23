@@ -48,10 +48,12 @@ The Cloudflare Worker `bbcoi-website` uses this repository through
 Workers Builds. Configure `main` as the production branch, leave the build
 command empty, and set the deploy and preview commands to
 `bash scripts/deploy-production.sh` and `bash scripts/deploy-preview.sh`.
+Do not use `staging-main` as a contributor branch name.
 PR previews are separate branch environments and carry both stable branch
 and immutable deployment URLs. The deployment script verifies the immutable
 URL before marking a preview build successful. The production script tests a
-separate staging Worker before deploying the public site, then verifies both
+reserved `staging-main` preview environment before deploying the public site,
+then verifies both
 production hostnames. The apex Worker route is `bugbountycoi.org/*`.
 The previous GitHub Pages DNS records remain available for rollback. If
 necessary, remove the apex Worker route in Cloudflare to restore the Pages
