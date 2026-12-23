@@ -1,0 +1,22 @@
+{
+  "name": "bbcoi-website",
+  "account_id": "65b225d2f41cc708a0d5b9ee493ae657",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "previews": {},
+  "routes": [{ "pattern": "bugbountycoi.org/*", "zone_name": "bugbountycoi.org" }],
+  "env": {
+    "staging": {
+      "name": "bbcoi-website-staging",
+      "workers_dev": true,
+      "preview_urls": false,
+      "routes": []
+    }
+  }
+}
