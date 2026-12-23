@@ -8,5 +8,5 @@ python3 scripts/verify-site.py
 receipt=$(mktemp)
 trap 'rm -f "$receipt"' EXIT
 npx --yes wrangler@4.147.0 preview --env='' --json --message "${WORKERS_CI_COMMIT_SHA:-$(git rev-parse HEAD)}" | tee "$receipt"
-origin=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["deployment"]["urls"][0])' "$receipt")
+origin=$(python3 -c 'import json,sys; output = open(sys.argv[1]).read(); result, _ = json.JSONDecoder().raw_decode(output[output.index("{\n"):]); print(result["deployment"]["urls"][0])' "$receipt")
 python3 scripts/verify-site.py --origin "$origin" --preview
