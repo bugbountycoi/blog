@@ -9,3 +9,4 @@ bash scripts/build-site.sh production
 python3 scripts/verify-site.py
 npx --yes wrangler@4.147.0 deploy --env=''
 python3 scripts/verify-site.py --origin https://bbcoi-website.bugbountycoi.workers.dev
+python3 scripts/verify-site.py --origin https://bugbountycoi.org

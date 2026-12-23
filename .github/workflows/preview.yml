@@ -22,6 +22,8 @@ jobs:
         with:
           go-version-file: go.mod
       - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
       - name: Install pre-commit
         run: pipx install pre-commit
       - name: Check changed files

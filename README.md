@@ -2,8 +2,6 @@
 
 # Bug Bounty COI Website
 
-[![Deploy site](https://github.com/bugbountycoi/blog/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/bugbountycoi/blog/actions/workflows/deploy.yml)
-
 The Bug Bounty Community of Interest (BBCOI) website serves as a platform for bug bounty program managers from various companies to collaborate and share knowledge.
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/bugbountycoi/blog?quickstart=1)
@@ -16,7 +14,8 @@ The Bug Bounty Community of Interest (BBCOI) website serves as a platform for bu
 
 ## Architecture
 
-* Static site built with [Hugo](https://gohugo.io/)
+* Static site built with [Hugo](https://gohugo.io/) and served by Cloudflare Workers
+* Cloudflare Workers Builds publishes pull request previews and verifies staging before production deployment
 * Domain: bugbountycoi.org
 
 ## Development Setup

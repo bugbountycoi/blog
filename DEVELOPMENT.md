@@ -51,4 +51,8 @@ command empty, and set the deploy and preview commands to
 PR previews are separate branch environments and carry both stable branch
 and immutable deployment URLs. The deployment script verifies the immutable
 URL before marking a preview build successful. The production script tests a
-separate staging Worker before deploying the public site.
+separate staging Worker before deploying the public site, then verifies both
+production hostnames. The apex Worker route is `bugbountycoi.org/*`.
+The previous GitHub Pages DNS records remain available for rollback. If
+necessary, remove the apex Worker route in Cloudflare to restore the Pages
+origin, and disable production builds until the route is safe to re-enable.
