@@ -1,64 +1,32 @@
-# TODO: Generate a preview deployment
-name: Deploy PR to Preview Branch
+name: Validate Hugo pull request
 
 on:
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
 permissions:
   contents: read
-  pages: write      # to deploy to Pages
-  id-token: write   # to verify the deployment originates from an appropriate source
 
 concurrency:
-  # Concurrent builds inside PRs, but don't affect other PRs
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: hugo-pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
-defaults:
-  run:
-    shell: bash
-
-env:
-  HUGO_VERSION: 0.147.6
-
 jobs:
-  lint:
+  validate:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Install Hugo CLI
-        run: |
-          wget -O ${{ runner.temp }}/hugo.deb https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb \
-          && sudo dpkg -i ${{ runner.temp }}/hugo.deb
-
-      - name: Checkout
-        uses: actions/checkout@v5.0.0
-
-      - name: Setup Go
-        uses: actions/setup-go@v6
+      - uses: actions/checkout@v5.0.0
         with:
-          go-version-file: 'go.mod'
-
-      - name: Setup Python
-        uses: actions/setup-python@v6
-
-      - name: Setup Pre-Commit
-        run: |
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          pipx install pre-commit
-
-#      - name: Setup Pages
-#        id: pages
-#        uses: actions/configure-pages@v5
-
-      - name: Initialize
-        run: make init
-
-      - name: Check for linting issues
-        run: pre-commit
-
-      - name: Check for compilation issues
-        # If there is a failure, will exit code non-zero and log the issue
-        run: hugo
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v6
+      - name: Install pre-commit
+        run: pipx install pre-commit
+      - name: Check changed files
+        run: pre-commit run --from-ref "${{ github.event.pull_request.base.sha }}" --to-ref "${{ github.sha }}"
+      - name: Build Hugo preview
+        run: bash scripts/build-site.sh preview
+      - name: Check site output
+        run: python3 scripts/verify-site.py
