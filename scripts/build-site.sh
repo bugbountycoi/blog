@@ -30,8 +30,8 @@ hugo --gc --environment production
 
 revision=${WORKERS_CI_COMMIT_SHA:-${GITHUB_SHA:-$(git rev-parse HEAD)}}
 printf '{"revision":"%s"}\n' "$revision" > public/build-revision.json
+# The revision marker is used to wait for edge deployment propagation.
+printf '/build-revision.json\n  Cache-Control: no-store\n' > public/_headers
 if [[ "${1:-production}" == "preview" ]]; then
-  printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > public/_headers
-else
-  rm -f public/_headers
+  printf '/*\n  X-Robots-Tag: noindex, nofollow\n' >> public/_headers
 fi

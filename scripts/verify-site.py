@@ -42,20 +42,34 @@ revision = args.revision or json.loads((public / "build-revision.json").read_tex
 
 
 def fetch(path, expected_status=200):
-    for attempt in range(6):
+    for attempt in range(12):
         try:
-            request = urllib.request.Request(origin + path, headers={"User-Agent": "BBCOI deployment verification"})
+            request = urllib.request.Request(
+                origin + path + "?__bbcoi_verify=" + revision,
+                headers={"User-Agent": "BBCOI deployment verification", "Cache-Control": "no-cache"},
+            )
             with urllib.request.urlopen(request, timeout=20) as response:
                 assert response.status == expected_status, f"{path}: HTTP {response.status}"
                 assert response.url.startswith(origin + "/"), f"{path}: redirected outside candidate"
-                return response.read(), response.headers
+                body = response.read()
+                if path == "/build-revision.json":
+                    try:
+                        actual = json.loads(body).get("revision")
+                    except (ValueError, AttributeError):
+                        actual = None
+                    if actual != revision:
+                        if attempt == 11:
+                            raise AssertionError(f"{origin}: expected revision {revision}, received {actual}")
+                        time.sleep(3)
+                        continue
+                return body, response.headers
         except urllib.error.HTTPError as error:
             if error.code == expected_status:
                 return error.read(), error.headers
-            if attempt == 5:
+            if attempt == 11:
                 raise
         except urllib.error.URLError:
-            if attempt == 5:
+            if attempt == 11:
                 raise
         time.sleep(3)
     raise AssertionError(f"{path}: no successful response")
