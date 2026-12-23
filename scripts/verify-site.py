@@ -18,6 +18,8 @@ required = {
     "index.html": "Bug Bounty Community of Interest",
     "join/index.html": "Join the Bug Bounty COI",
     "cfp/index.html": "Call for Presentations",
+    "about/charter/index.html": "Charter",
+    "framework/chapter-1/index.html": "Framework",
     "framework/index.html": "Framework",
     "posts/index.html": "Posts",
     "tools/signal-calc/index.html": "Signal",
@@ -27,6 +29,9 @@ required = {
 for path, marker in required.items():
     content = (public / path).read_text()
     assert marker.lower() in content.lower(), f"Missing {marker!r} in {path}"
+
+join_form = "https://docs.google.com/forms/d/e/1FAIpQLSc9kXhgmPldYA63Ia3wWUQRBPfzgBFRnsLnO6GkdyWYlTXhLg/viewform"
+assert join_form in (public / "join/index.html").read_text(), "Existing Join registration form is missing"
 
 if not args.origin:
     print(f"Hugo output verified ({len(required)} required files).")
@@ -64,6 +69,8 @@ for file, marker in required.items():
     path = "/" + file.removesuffix("index.html")
     body, headers = fetch(path)
     assert marker.lower().encode() in body.lower(), f"{path}: missing expected content"
+    if file == "join/index.html":
+        assert join_form.encode() in body, "Existing Join registration form is missing"
     if args.preview:
         assert "noindex" in headers.get("X-Robots-Tag", ""), f"{path}: missing preview noindex"
 for file in ("css/custom.css", "js/join-form.js"):
